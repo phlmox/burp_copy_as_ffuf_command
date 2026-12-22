@@ -51,7 +51,7 @@ OPTIONS = [
     ("replay", "-replay-proxy", "Replay matches to proxy", "http://127.0.0.1:8080", False),
     ("o", "-o", "Save output (JSON)", "ffuf_out.json", False),
     ("extra", "", "Extra raw args", "", False),
-    ("w", "-w", "Wordlist", "/usr/share/seclists/Discovery/Web-Content/common.txt", True),
+    ("w", "-w", "Wordlist", "", True),
 ]
 
 
@@ -93,7 +93,7 @@ def parse_request(request_str):
 def build_command(method, url, headers, body, opts):
     parts = ["ffuf", "-u", shell_quote(url)]
     if method != "GET":
-        parts += ["-X", method]
+        parts += ["-X", maybe_quote(method)]
     for name, value in headers:
         parts += ["-H", shell_quote("{}: {}".format(name, value))]
     if body:

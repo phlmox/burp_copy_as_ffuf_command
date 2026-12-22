@@ -37,7 +37,12 @@ class BuildTests(unittest.TestCase):
         self.assertEqual(
             cmd,
             'ffuf -u "https://example.com/FUZZ" -H "User-Agent: Mozilla/5.0" -H "Cookie: a=1" '
-            '-H "Cookie: b=2" -ac -ic -c -w /usr/share/seclists/Discovery/Web-Content/common.txt')
+            '-H "Cookie: b=2" -ac -ic -c -w ')
+
+    def test_method_with_shell_characters_is_quoted(self):
+        m, h, b = parse_request("GET;id /x HTTP/1.1\r\nHost: example.com\r\n\r\n")
+        cmd = build_command(m, "https://example.com/x", h, b, default_options())
+        self.assertIn('-X "GET;id" ', cmd)
 
     def test_post_body_escaped(self):
         m, h, b = parse_request(RAW_POST)
